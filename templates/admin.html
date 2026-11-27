@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}관리자 대시보드{% endblock %}
+{% block content %}
+<header class="topbar">
+  <div><span class="eyebrow">ADMIN CONSOLE</span><strong>운영 관리</strong></div>
+  <a class="text-link" href="{{ url_for('admin_logout') }}">로그아웃</a>
+</header>
+<main class="content">
+  <div class="page-heading"><div><p class="eyebrow">CONTROL CENTER</p><h1>관리자 대시보드</h1></div><a class="button secondary" href="{{ url_for('scoreboard') }}" target="_blank">중계판 열기 ↗</a></div>
+  <div class="admin-grid">
+    <section class="panel">
+      <p class="eyebrow">LIVE CONTROL</p><h2>현재 심사</h2>
+      {% if current %}
+        <div class="current-athlete"><span>현재 선수</span><strong>{{ current.number }} · {{ current.name }}</strong>
+        {% if progress %}<small>제출 완료 {{ progress[0] }} / {{ progress[1] }}명</small>{% endif %}</div>
+      {% else %}<p class="muted">등록된 선수가 없습니다.</p>{% endif %}
+      <div class="button-row">
+        <form method="post"><input type="hidden" name="action" value="previous_athlete"><button class="button secondary" type="submit">← 이전 선수</button></form>
+        <form method="post"><input type="hidden" name="action" value="next_athlete"><button class="button primary" type="submit">다음 선수 →</button></form>
+      </div>
+      <p class="help">다음 선수로 이동하려면 현재 선수의 모든 활성 심사위원이 점수를 제출해야 합니다.</p>
+      <form method="post" class="status-form">
+        <input type="hidden" name="action" value="toggle_submission">
+        <button class="button {{ 'danger' if settings.submissions_open else 'success' }}" type="submit">
+          {% if settings.submissions_open %}점수 제출 마감하기{% else %}점수 제출 다시 열기{% endif %}
+        </button>
+        <span class="status {{ 'open' if settings.submissions_open else 'closed' }}">{{ '제출 가능' if settings.submissions_open else '제출 마감' }}</span>
+      </form>
+    </section>
+
+    <section class="panel">
+      <p class="eyebrow">JUDGES</p><h2>심사위원 관리</h2>
+      <p class="muted">현재 활성 심사위원 {{ judges|length }}명</p>
+      <form method="post" class="inline-form">
+        <input type="hidden" name="action" value="set_judge_count">
+        <label for="judge_count">심사위원 수</label>
+        <input id="judge_count" name="judge_count" type="number" min="1" max="30" value="{{ judges|length }}">
+        <button class="button secondary" type="submit">인원 적용</button>
+      </form>
+      <form method="post" class="inline-form">
+        <input type="hidden" name="action" value="add_judge">
+        <input name="name" placeholder="새 심사위원 이름" required>
+        <button class="button secondary" type="submit">심사위원 추가 및 PIN 발급</button>
+      </form>
+      <ul class="simple-list">{% for judge in judges %}<li>{{ judge.name }} <span class="muted">PIN은 발급 시 터미널 또는 안내 메시지에서 확인</span></li>{% endfor %}</ul>
+    </section>
+  </div>
+
+  <section class="panel">
+    <p class="eyebrow">ATHLETES</p><h2>선수 관리</h2>
+    <form method="post" class="inline-form athlete-add">
+      <input type="hidden" name="action" value="add_athlete">
+      <input name="number" placeholder="선수 번호 (예: 001)" required>
+      <input name="name" placeholder="선수 이름" required>
+      <button class="button primary" type="submit">선수 추가</button>
+    </form>
+    {% if athletes %}
+      <div class="table-wrap"><table><thead><tr><th>번호</th><th>선수 이름</th><th>상태</th><th></th></tr></thead><tbody>
+      {% for athlete in athletes %}
+        <tr><td>{{ athlete.number }}</td><td>{{ athlete.name }}</td><td>{% if current and current.id == athlete.id %}<span class="status open">현재 심사</span>{% else %}등록됨{% endif %}</td>
+        <td><form method="post"><input type="hidden" name="action" value="delete_athlete"><input type="hidden" name="athlete_id" value="{{ athlete.id }}"><button class="text-button" type="submit">삭제</button></form></td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% else %}<p class="muted">아직 등록된 선수가 없습니다.</p>{% endif %}
+  </section>
+</main>
+{% endblock %}

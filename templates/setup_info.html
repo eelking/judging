@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}설치 안내{% endblock %}
+{% block content %}
+<main class="content narrow panel">
+  <h1>초기 로그인 정보 확인</h1>
+  <p>관리자 비밀번호와 최초 심사위원 PIN은 서버를 처음 실행했을 때 터미널에 한 번 표시됩니다.</p>
+  <p>터미널 출력을 저장해 두세요. 관리자 페이지에서 심사위원을 추가하면 새 PIN이 발급됩니다.</p>
+  <a class="button primary" href="{{ url_for('index') }}">처음으로</a>
+</main>
+{% endblock %}

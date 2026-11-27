@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}심사·평가 시스템{% endblock %}
+{% block content %}
+<main class="landing">
+  <div class="brand-mark">J</div>
+  <p class="eyebrow">JUDGING & SCORING</p>
+  <h1>심사·평가 시스템</h1>
+  <p class="muted">심사위원 점수 입력부터 실시간 중계와 전체 랭킹까지</p>
+  <div class="landing-actions">
+    <a class="button primary" href="{{ url_for('admin_login') }}">관리자 로그인</a>
+    <a class="button secondary" href="{{ url_for('judge_login') }}">심사위원 로그인</a>
+    <a class="button ghost" href="{{ url_for('scoreboard') }}">중계판 보기</a>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}실시간 중계판{% endblock %}
+{% block refresh_meta %}<meta http-equiv="refresh" content="5">{% endblock %}
+{% block body_class %}scoreboard-body{% endblock %}
+{% block content %}
+<header class="board-header">
+  <div><p class="eyebrow">COMPETITION LIVE</p><h1>심사 중계판</h1></div>
+  <nav class="board-nav">
+    <a class="button {{ 'primary' if view != 'ranking' else 'secondary' }}" href="{{ url_for('scoreboard', view='judge') }}">선수 심사</a>
+    <a class="button {{ 'primary' if view == 'ranking' else 'secondary' }}" href="{{ url_for('scoreboard', view='ranking') }}">전체 랭킹</a>
+  </nav>
+</header>
+{% if view == 'ranking' %}
+  <main class="ranking-page">
+    <div class="ranking-title"><p class="eyebrow">OVERALL RANKING</p><h2>전체 랭킹</h2><p>심사위원 전원의 제출이 완료된 선수만 순위에 반영됩니다.</p></div>
+    {% if ranking %}
+      <div class="ranking-table-wrap"><table class="ranking-table"><thead><tr><th>RANK</th><th>선수 번호</th><th>선수</th><th>평균 합산 점수</th></tr></thead><tbody>
+      {% for item in ranking %}
+        <tr><td class="rank-number">{{ "%02d"|format(loop.index) }}</td><td>{{ item.athlete.number }}</td><td class="athlete-name">{{ item.athlete.name }}</td><td class="rank-score">{{ "%.2f"|format(item.average) }}</td></tr>
+      {% endfor %}
+      </tbody></table></div>
+    {% else %}<div class="board-empty">아직 전체 심사가 완료된 선수가 없습니다.</div>{% endif %}
+  </main>
+{% else %}
+  <main class="judge-board">
+    {% if athlete %}
+      <section class="judge-list">
+        <div class="board-section-heading"><span class="eyebrow">JUDGE SCORES</span><h2>{{ athlete.number }} · {{ athlete.name }}</h2></div>
+        {% for row in rows %}
+          <div class="judge-score-row">
+            <div class="judge-label">{{ row.judge.name }}</div>
+            {% if row.score %}
+              <div class="score-values"><span>{{ "%.2f"|format(row.score.score1) }}</span><span>{{ "%.2f"|format(row.score.score2) }}</span><span>{{ "%.2f"|format(row.score.score3) }}</span></div>
+              <div class="row-total"></div>
+            {% else %}
+              <div class="score-values pending"><span>—</span><span>—</span><span>—</span></div><div class="row-total"></div>
+            {% endif %}
+          </div>
+        {% endfor %}
+        <div class="board-progress">제출 완료 <strong>{{ submitted }} / {{ total_judges }}</strong></div>
+      </section>
+      <section class="average-panel">
+        <p class="eyebrow">AVERAGE SCORE</p>
+        {% if average is not none %}
+          <div class="average-number">{{ "%.2f"|format(average) }}</div>
+          <p>최종 평균 합산 점수</p>
+          <span class="complete-pill">심사 완료</span>
+        {% else %}
+          <div class="average-number waiting">—</div>
+          <p>모든 심사위원의 제출을 기다리는 중</p>
+          <span class="waiting-pill">{{ submitted }} / {{ total_judges }}명 제출</span>
+        {% endif %}
+      </section>
+    {% else %}
+      <div class="board-empty">관리자가 첫 번째 선수를 지정하면 중계가 시작됩니다.</div>
+    {% endif %}
+  </main>
+{% endif %}
+<footer class="board-footer"><span>JUDGING SYSTEM</span><span>화면은 5초마다 자동 갱신됩니다.</span></footer>
+{% endblock %}

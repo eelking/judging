@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}심사위원 로그인{% endblock %}
+{% block content %}
+<main class="auth-card">
+  <a class="back-link" href="{{ url_for('index') }}">← 처음으로</a>
+  <p class="eyebrow">JUDGE ACCESS</p>
+  <h1>심사위원 로그인</h1>
+  <form method="post">
+    <label>개인 PIN</label>
+    <input type="password" name="pin" inputmode="numeric" autocomplete="off" required autofocus>
+    <button class="button primary full" type="submit">입장하기</button>
+  </form>
+</main>
+{% endblock %}
