@@ -394,6 +394,7 @@ def setup_info():
 
 
 with app.app_context():
+    db.drop_all()
     db.create_all()
     if Admin.query.first() is None:
         initial_password = os.environ.get("ADMIN_PASSWORD") or secrets.token_urlsafe(10)
