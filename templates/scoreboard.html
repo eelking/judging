@@ -6,20 +6,20 @@
 <header class="board-header">
   <div><p class="eyebrow">COMPETITION LIVE</p><h1>심사 중계판</h1></div>
   <nav class="board-nav">
-    <a class="button {{ 'primary' if view != 'ranking' else 'secondary' }}" href="{{ url_for('scoreboard', view='judge') }}">선수 심사</a>
+    <a class="button {{ 'primary' if view != 'ranking' else 'secondary' }}" href="{{ url_for('scoreboard', view='judge') }}">팀 심사</a>
     <a class="button {{ 'primary' if view == 'ranking' else 'secondary' }}" href="{{ url_for('scoreboard', view='ranking') }}">전체 랭킹</a>
   </nav>
 </header>
 {% if view == 'ranking' %}
   <main class="ranking-page">
-    <div class="ranking-title"><p class="eyebrow">OVERALL RANKING</p><h2>전체 랭킹</h2><p>심사위원 전원의 제출이 완료된 선수만 순위에 반영됩니다.</p></div>
+    <div class="ranking-title"><p class="eyebrow">OVERALL RANKING</p><h2>전체 랭킹</h2><p>심사위원 전원의 제출이 완료된 팀만 순위에 반영됩니다.</p></div>
     {% if ranking %}
-      <div class="ranking-table-wrap"><table class="ranking-table"><thead><tr><th>RANK</th><th>선수 번호</th><th>선수</th><th>평균 합산 점수</th></tr></thead><tbody>
+      <div class="ranking-table-wrap"><table class="ranking-table"><thead><tr><th>RANK</th><th>팀 번호</th><th>팀</th><th>점수</th></tr></thead><tbody>
       {% for item in ranking %}
         <tr><td class="rank-number">{{ "%02d"|format(loop.index) }}</td><td>{{ item.athlete.number }}</td><td class="athlete-name">{{ item.athlete.name }}</td><td class="rank-score">{{ "%.2f"|format(item.average) }}</td></tr>
       {% endfor %}
       </tbody></table></div>
-    {% else %}<div class="board-empty">아직 전체 심사가 완료된 선수가 없습니다.</div>{% endif %}
+    {% else %}<div class="board-empty">아직 전체 심사가 완료된 팀이 없습니다.</div>{% endif %}
   </main>
 {% else %}
   <main class="judge-board">
@@ -49,17 +49,17 @@
         <p class="eyebrow">FINAL SCORE</p>
 
         {% if average is not none %}
-          <div class="average-number">{{ average }}</div>
+          <div class="average-number">{{ "%.2f"|format(average) }}</div>
           <p>최종 합계</p>
 
           <div class="average-details">
             <div>
               <span></span>
-              <strong>{{ avg1 }}</strong>
+              <strong>{{ "%.2f"|format(avg1) }}</strong>
             </div>
             <div>
               <span></span>
-              <strong>{{ avg2 }}</strong>
+              <strong>{{ "%.2f"|format(avg2) }}</strong>
             </div>
           </div>
 
@@ -73,7 +73,7 @@
         {% endif %}
       </section>
     {% else %}
-      <div class="board-empty">관리자가 첫 번째 선수를 지정하면 중계가 시작됩니다.</div>
+      <div class="board-empty">관리자가 첫 번째 팀을 지정하면 중계가 시작됩니다.</div>
     {% endif %}
   </main>
 {% endif %}
