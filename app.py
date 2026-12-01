@@ -60,7 +60,7 @@ class Score(db.Model):
 
     @property
     def total(self):
-        return self.score1 + self.score2 + self.score3
+        return self.score1 + self.score2
 
 
 def random_pin(length=6):
@@ -80,17 +80,63 @@ def active_judges():
     return Judge.query.filter_by(active=True).order_by(Judge.id).all()
 
 
-def athlete_average(athlete_id):
+def rounded_trimmed_average(values):
+    if len(values) < 3:
+        return None
+
+    import math
+
+    middle = sorted(values)[1:-1]
+    avg = sum(middle) / len(middle)
+
+    return math.floor(avg * 100 + 0.5) / 100
+
+
+def athlete_score_summary(athlete_id):
     judges = active_judges()
-    if not judges:
-        return None, 0, 0
-    rows = Score.query.filter_by(athlete_id=athlete_id, submitted=True).all()
+    total_judges = len(judges)
+
+    if total_judges < 3:
+        return None, None, None, 0, total_judges
+
+    rows = Score.query.filter_by(
+        athlete_id=athlete_id,
+        submitted=True
+    ).all()
+
     by_judge = {row.judge_id: row for row in rows}
-    submitted = sum(1 for judge in judges if judge.id in by_judge)
-    if submitted != len(judges):
-        return None, submitted, len(judges)
-    average = sum(by_judge[j.id].total for j in judges) / len(judges)
-    return average, submitted, len(judges)
+
+    # 모든 심사위원이 제출했는지 확인
+    missing_judges = [
+        judge for judge in judges
+        if judge.id not in by_judge
+    ]
+
+    submitted = total_judges - len(missing_judges)
+
+    if missing_judges:
+        return None, None, None, submitted, total_judges
+
+    # 모든 심사위원의 점수를 가져옴
+    scores1 = [by_judge[judge.id].score1 for judge in judges]
+    scores2 = [by_judge[judge.id].score2 for judge in judges]
+
+    avg1 = rounded_trimmed_average(scores1)
+    avg2 = rounded_trimmed_average(scores2)
+
+    if avg1 is None or avg2 is None:
+        return None, None, None, submitted, total_judges
+
+    total = avg1 + avg2
+
+    return avg1, avg2, total, submitted, total_judges
+
+
+def athlete_average(athlete_id):
+    avg1, avg2, total, submitted, count = (
+        athlete_score_summary(athlete_id)
+    )
+    return total, submitted, count
 
 
 def login_required(role):
@@ -173,7 +219,10 @@ def judge_page():
             flash("관리자가 점수 제출을 마감했습니다.", "error")
             return redirect(url_for("judge_page"))
         try:
-            values = [float(request.form.get(f"score{i}", "")) for i in (1, 2, 3)]
+            values = [
+                float(request.form.get("score1", "")),
+                float(request.form.get("score2", ""))
+            ]
             if any(v < 0 for v in values):
                 raise ValueError
         except (ValueError, TypeError):
@@ -183,7 +232,9 @@ def judge_page():
         if score is None:
             score = Score(judge_id=judge.id, athlete_id=athlete.id)
             db.session.add(score)
-        score.score1, score.score2, score.score3 = values
+        score.score1 = values[0]
+        score.score2 = values[1]
+        score.score3 = 0
         score.submitted = True
         db.session.commit()
         flash("점수가 제출되었습니다. 마감 전까지 수정할 수 있습니다.", "success")
@@ -311,6 +362,8 @@ def scoreboard():
     judges = active_judges()
     rows = []
     average = None
+    avg1 = None
+    avg2 = None
     submitted = 0
     total_judges = len(judges)
 
@@ -319,7 +372,9 @@ def scoreboard():
         for judge in judges:
             score = scores.get(judge.id)
             rows.append({"judge": judge, "score": score})
-        average, submitted, total_judges = athlete_average(athlete.id)
+        avg1, avg2, average, submitted, total_judges = (
+            athlete_score_summary(athlete.id)
+        )
 
     ranking = []
     for a in Athlete.query.order_by(Athlete.sort_order, Athlete.id).all():
@@ -329,7 +384,7 @@ def scoreboard():
     ranking.sort(key=lambda item: (-item["average"], item["athlete"].sort_order, item["athlete"].id))
 
     return render_template("scoreboard.html", view=view, athlete=athlete, rows=rows,
-                           average=average, submitted=submitted, total_judges=total_judges,
+                           average=average, avg1=avg1, avg2=avg2, submitted=submitted, total_judges=total_judges,
                            ranking=ranking)
 
 
