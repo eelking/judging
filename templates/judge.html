@@ -13,20 +13,25 @@
       {% if not site_settings.submissions_open %}
         <div class="notice warning">관리자가 점수 제출을 마감했습니다.</div>
       {% else %}
-        <p class="muted">항목 1과 항목 2의 점수를 입력해 제출해 주세요. 관리자가 마감하기 전까지 수정할 수 있습니다.</p>
+        <p class="muted">표현성과 정확성의 점수를 입력해 제출해 주세요. 관리자가 마감하기 전까지 수정할 수 있습니다.</p>
       {% endif %}
       <form method="post" class="score-form">
-        {% for i in [1,2] %}
-          <div class="field">
-            <label for="score{{ i }}">항목 {{ i }}</label>
-            <input id="score{{ i }}" name="score{{ i }}" type="number" min="0" step="0.01" required
-              value="{{ ('%.2f'|format(score|attr('score' ~ i))) if score else '' }}"
-              {% if not site_settings.submissions_open %}disabled{% endif %}>
-          </div>
-        {% endfor %}
+        <div class="field">
+          <label for="score1">표현성</label>
+          <input id="score1" name="score1" type="number" min="0" step="0.1" max="6" required
+            value="{{ '%.1f'|format(score.score1) if score and score.score1 is not none else '' }}"
+            {% if not site_settings.submissions_open %}disabled{% endif %}>
+        </div>
+        <div class="field">
+          <label for="score2">정확성</label>
+          <input id="score2" name="score2" type="number" min="0" step="0.1" max="4" required
+            value="{{ '%.1f'|format(score.score2) if score and score.score1 is not none else '' }}"
+            {% if not site_settings.submissions_open %}disabled{% endif %}>
+        </div>
+
         <div class="sum-preview">
           <span>점수 합계</span>
-          <strong>{% if score %}{{ '%.2f'|format(score.total) }}{% else %}제출 후 확인{% endif %}</strong>
+          <strong>{% if score %}{{ '%.1f'|format(score.total) }}{% else %}제출 후 확인{% endif %}</strong>
         </div>
         <button class="button primary full" type="submit" {% if not site_settings.submissions_open %}disabled{% endif %}>
           {% if score %}점수 수정 및 제출{% else %}점수 제출{% endif %}
