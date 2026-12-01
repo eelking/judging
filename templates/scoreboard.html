@@ -30,25 +30,46 @@
           <div class="judge-score-row">
             <div class="judge-label">{{ row.judge.name }}</div>
             {% if row.score %}
-              <div class="score-values"><span>{{ "%.2f"|format(row.score.score1) }}</span><span>{{ "%.2f"|format(row.score.score2) }}</span><span>{{ "%.2f"|format(row.score.score3) }}</span></div>
+              <div class="score-values">
+                <span>{{ "%.1f"|format(row.score.score1) }}</span>
+                <span>{{ "%.1f"|format(row.score.score2) }}</span>
+              </div>
               <div class="row-total"></div>
             {% else %}
-              <div class="score-values pending"><span>—</span><span>—</span><span>—</span></div><div class="row-total"></div>
+              <div class="score-values pending">
+                <span>—</span>
+                <span>—</span>
+              </div>
             {% endif %}
           </div>
         {% endfor %}
         <div class="board-progress">제출 완료 <strong>{{ submitted }} / {{ total_judges }}</strong></div>
       </section>
       <section class="average-panel">
-        <p class="eyebrow">AVERAGE SCORE</p>
+        <p class="eyebrow">FINAL SCORE</p>
+
         {% if average is not none %}
-          <div class="average-number">{{ "%.2f"|format(average) }}</div>
-          <p>최종 평균 합산 점수</p>
+          <div class="average-number">{{ average }}</div>
+          <p>최종 합계</p>
+
+          <div class="average-details">
+            <div>
+              <span></span>
+              <strong>{{ avg1 }}</strong>
+            </div>
+            <div>
+              <span></span>
+              <strong>{{ avg2 }}</strong>
+            </div>
+          </div>
+
           <span class="complete-pill">심사 완료</span>
         {% else %}
           <div class="average-number waiting">—</div>
           <p>모든 심사위원의 제출을 기다리는 중</p>
-          <span class="waiting-pill">{{ submitted }} / {{ total_judges }}명 제출</span>
+          <span class="waiting-pill">
+            {{ submitted }} / {{ total_judges }}명 제출
+          </span>
         {% endif %}
       </section>
     {% else %}
