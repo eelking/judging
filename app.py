@@ -213,7 +213,7 @@ def judge_page():
 
     if request.method == "POST":
         if not athlete:
-            flash("현재 지정된 선수가 없습니다.", "error")
+            flash("현재 지정된 팀이 없습니다.", "error")
             return redirect(url_for("judge_page"))
         if not settings.submissions_open:
             flash("관리자가 점수 제출을 마감했습니다.", "error")
@@ -256,7 +256,7 @@ def admin_dashboard():
             name = request.form.get("name", "").strip()
             if number and name:
                 if Athlete.query.filter_by(number=number).first():
-                    flash("이미 사용 중인 선수 번호입니다.", "error")
+                    flash("이미 사용 중인 팀 번호입니다.", "error")
                 else:
                     max_order = db.session.query(func.max(Athlete.sort_order)).scalar() or 0
                     athlete = Athlete(number=number, name=name, sort_order=max_order + 1)
@@ -265,7 +265,7 @@ def admin_dashboard():
                     if not settings.current_athlete_id:
                         settings.current_athlete_id = athlete.id
                         db.session.commit()
-                    flash("선수가 추가되었습니다.", "success")
+                    flash("팀이 추가되었습니다.", "success")
 
         elif action == "add_judge":
             name = request.form.get("name", "").strip()
@@ -283,7 +283,7 @@ def admin_dashboard():
         elif action in ("next_athlete", "previous_athlete"):
             athletes = Athlete.query.order_by(Athlete.sort_order, Athlete.id).all()
             if not athletes:
-                flash("먼저 선수를 등록해 주세요.", "error")
+                flash("먼저 팀을 등록해 주세요.", "error")
             else:
                 current_index = next((i for i, a in enumerate(athletes)
                                       if a.id == settings.current_athlete_id), -1)
@@ -292,14 +292,14 @@ def admin_dashboard():
                     current = athletes[current_index]
                     average, submitted, total = athlete_average(current.id)
                     if submitted != total:
-                        flash(f"다음 선수로 넘어갈 수 없습니다. 제출 완료: {submitted}/{total}명", "error")
+                        flash(f"다음 팀으로 넘어갈 수 없습니다. 제출 완료: {submitted}/{total}명", "error")
                         return redirect(url_for("admin_dashboard"))
                 if 0 <= target_index < len(athletes):
                     settings.current_athlete_id = athletes[target_index].id
                     db.session.commit()
-                    flash("현재 선수가 변경되었습니다.", "success")
+                    flash("현재 팀이 변경되었습니다.", "success")
                 else:
-                    flash("이동할 선수가 없습니다.", "error")
+                    flash("이동할 팀이 없습니다.", "error")
 
         elif action == "set_judge_count":
             try:
@@ -332,14 +332,11 @@ def admin_dashboard():
             athlete_id = request.form.get("athlete_id", type=int)
             athlete = db.session.get(Athlete, athlete_id)
             if athlete:
-                if Score.query.filter_by(athlete_id=athlete.id).first():
-                    flash("점수가 입력된 선수는 삭제할 수 없습니다.", "error")
-                else:
-                    if settings.current_athlete_id == athlete.id:
-                        settings.current_athlete_id = None
-                    db.session.delete(athlete)
-                    db.session.commit()
-                    flash("선수가 삭제되었습니다.", "success")
+                if settings.current_athlete_id == athlete.id:
+                    settings.current_athlete_id = None
+                db.session.delete(athlete)
+                db.session.commit()
+                flash("팀이 삭제되었습니다.", "success")
 
         return redirect(url_for("admin_dashboard"))
 
@@ -408,7 +405,7 @@ with app.app_context():
         db.session.commit()
     if Judge.query.count() == 0:
         initial_pins = []
-        for i in range(1, 6):
+        for i in range(1, 7):
             pin = random_pin()
             db.session.add(Judge(name=f"심사위원 {i}", pin_hash=generate_password_hash(pin)))
             initial_pins.append(f"심사위원 {i}: {pin}")
