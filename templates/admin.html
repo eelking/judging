@@ -11,12 +11,12 @@
     <section class="panel">
       <p class="eyebrow">LIVE CONTROL</p><h2>현재 심사</h2>
       {% if current %}
-        <div class="current-athlete"><span>현재 팀</span><strong>{{ current.number }} · {{ current.name }}</strong>
+        <div class="current-team"><span>현재 팀</span><strong>{{ current.number }} · {{ current.name }}</strong>
         {% if progress %}<small>제출 완료 {{ progress[0] }} / {{ progress[1] }}명</small>{% endif %}</div>
       {% else %}<p class="muted">등록된 팀이 없습니다.</p>{% endif %}
       <div class="button-row">
-        <form method="post"><input type="hidden" name="action" value="previous_athlete"><button class="button secondary" type="submit">← 이전 팀</button></form>
-        <form method="post"><input type="hidden" name="action" value="next_athlete"><button class="button primary" type="submit">다음 팀 →</button></form>
+        <form method="post"><input type="hidden" name="action" value="previous_team"><button class="button secondary" type="submit">← 이전 팀</button></form>
+        <form method="post"><input type="hidden" name="action" value="next_team"><button class="button primary" type="submit">다음 팀 →</button></form>
       </div>
       <p class="help">다음 팀으로 이동하려면 현재 팀의 모든 활성 심사위원이 점수를 제출해야 합니다.</p>
       <form method="post" class="status-form">
@@ -47,22 +47,22 @@
   </div>
 
   <section class="panel">
-    <p class="eyebrow">TEEM</p><h2>팀 관리</h2>
-    <form method="post" class="inline-form athlete-add">
-      <input type="hidden" name="action" value="add_athlete">
+    <p class="eyebrow">TEAM</p><h2>팀 관리</h2>
+    <form method="post" class="inline-form team-add">
+      <input type="hidden" name="action" value="add_team">
       <input name="number" placeholder="팀 번호 (예: 001)" required>
       <input name="name" placeholder="팀 이름" required>
       <button class="button primary" type="submit">팀 추가</button>
     </form>
-    {% if athletes %}
+    {% if teams %}
       <div class="table-wrap"><table><thead><tr><th>번호</th><th>팀 이름</th><th>상태</th><th></th></tr></thead><tbody>
-      {% for athlete in athletes %}
-        <tr><td>{{ athlete.number }}</td><td>{{ athlete.name }}</td><td>{% if current and current.id == athlete.id %}<span class="status open">현재 심사</span>{% else %}등록됨{% endif %}</td>
+      {% for team in teams %}
+        <tr><td>{{ team.number }}</td><td>{{ team.name }}</td><td>{% if current and current.id == team.id %}<span class="status open">현재 심사</span>{% else %}등록됨{% endif %}</td>
           <td>
             <form method="post"
                   onsubmit="return confirm('정말 삭제하시겠습니까?\n해당 팀의 모든 심사 점수도 함께 삭제됩니다.');">
-              <input type="hidden" name="action" value="delete_athlete">
-              <input type="hidden" name="athlete_id" value="{{ athlete.id }}">
+              <input type="hidden" name="action" value="delete_team">
+              <input type="hidden" name="team_id" value="{{ team.id }}">
               <button class="text-button" type="submit">삭제</button>
             </form>
           </td>
