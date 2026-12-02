@@ -304,7 +304,7 @@ def admin_dashboard():
 
         elif action == "set_judge_count":
             try:
-                desired = int(request.form.get("judge_count", "5"))
+                desired = int(request.form.get("judge_count", "6"))
                 if desired < 1 or desired > 30:
                     raise ValueError
                 current = active_judges()
@@ -334,15 +334,30 @@ def admin_dashboard():
             team = db.session.get(Team, team_id)
 
             if team:
-                if settings.current_team_id == team.id:
-                    settings.current_team_id = None
+                try:
+                    # 현재 심사 중인 팀 초기화
+                    if settings.current_team_id == team.id:
+                        settings.current_team_id = None
 
-                db.session.delete(team)
-                db.session.commit()
-                flash("팀이 삭제되었습니다.", "success")
+                    # 팀에 등록된 점수 삭제
+                    Score.query.filter_by(team_id=team.id).delete(
+                        synchronize_session=False
+                    )
+
+                    # 팀 삭제
+                    db.session.delete(team)
+
+                    db.session.commit()
+
+                    flash("팀이 삭제되었습니다.", "success")
+
+                except Exception as e:
+                    db.session.rollback()
+                    print("팀 삭제 오류:", e)
+                    flash("팀 삭제 중 오류가 발생했습니다.", "error")
+
             else:
                 flash("삭제할 팀을 찾을 수 없습니다.", "error")
-
         return redirect(url_for("admin_dashboard"))
 
     teams = Team.query.order_by(Team.sort_order, Team.id).all()
