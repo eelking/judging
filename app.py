@@ -30,7 +30,7 @@ class Admin(db.Model):
 class Settings(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     submissions_open = db.Column(db.Boolean, default=True, nullable=False)
-    current_athlete_id = db.Column(db.Integer, db.ForeignKey("athlete.id"), nullable=True)
+    current_team_id = db.Column(db.Integer, db.ForeignKey("team.id"), nullable=True)
 
 
 class Judge(db.Model):
@@ -40,7 +40,7 @@ class Judge(db.Model):
     active = db.Column(db.Boolean, default=True, nullable=False)
 
 
-class Athlete(db.Model):
+class Team(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     number = db.Column(db.String(30), nullable=False, unique=True)
     name = db.Column(db.String(120), nullable=False)
@@ -50,13 +50,12 @@ class Athlete(db.Model):
 class Score(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     judge_id = db.Column(db.Integer, db.ForeignKey("judge.id"), nullable=False)
-    athlete_id = db.Column(db.Integer, db.ForeignKey("athlete.id"), nullable=False)
+    team_id = db.Column(db.Integer, db.ForeignKey("team.id"), nullable=False)
     score1 = db.Column(db.Float, nullable=False)
     score2 = db.Column(db.Float, nullable=False)
-    score3 = db.Column(db.Float, nullable=False)
     submitted = db.Column(db.Boolean, default=True, nullable=False)
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
-    __table_args__ = (db.UniqueConstraint("judge_id", "athlete_id", name="uq_judge_athlete"),)
+    __table_args__ = (db.UniqueConstraint("judge_id", "team_id", name="uq_judge_team"),)
 
     @property
     def total(self):
@@ -92,15 +91,12 @@ def rounded_trimmed_average(values):
     return math.floor(avg * 100 + 0.5) / 100
 
 
-def athlete_score_summary(athlete_id):
+def team_score_summary(team_id):
     judges = active_judges()
     total_judges = len(judges)
 
-    if total_judges < 3:
-        return None, None, None, 0, total_judges
-
     rows = Score.query.filter_by(
-        athlete_id=athlete_id,
+        team_id=team_id,
         submitted=True
     ).all()
 
@@ -121,6 +117,12 @@ def athlete_score_summary(athlete_id):
     scores1 = [by_judge[judge.id].score1 for judge in judges]
     scores2 = [by_judge[judge.id].score2 for judge in judges]
 
+
+    if total_judges < 3:
+            avg1 = sum(scores1) // total_judges
+            avg2 = sum(scores2) // total_judges
+            return avg1, avg2, avg1 + avg2, submitted, total_judges
+
     avg1 = rounded_trimmed_average(scores1)
     avg2 = rounded_trimmed_average(scores2)
 
@@ -132,9 +134,9 @@ def athlete_score_summary(athlete_id):
     return avg1, avg2, total, submitted, total_judges
 
 
-def athlete_average(athlete_id):
+def team_average(team_id):
     avg1, avg2, total, submitted, count = (
-        athlete_score_summary(athlete_id)
+        team_score_summary(team_id)
     )
     return total, submitted, count
 
@@ -208,11 +210,11 @@ def judge_page():
         return redirect(url_for("judge_login"))
 
     settings = get_settings()
-    athlete = db.session.get(Athlete, settings.current_athlete_id) if settings.current_athlete_id else None
-    score = Score.query.filter_by(judge_id=judge.id, athlete_id=athlete.id).first() if athlete else None
+    team = db.session.get(Team, settings.current_team_id) if settings.current_team_id else None
+    score = Score.query.filter_by(judge_id=judge.id, team_id=team.id).first() if team else None
 
     if request.method == "POST":
-        if not athlete:
+        if not team:
             flash("현재 지정된 팀이 없습니다.", "error")
             return redirect(url_for("judge_page"))
         if not settings.submissions_open:
@@ -230,17 +232,16 @@ def judge_page():
             return redirect(url_for("judge_page"))
 
         if score is None:
-            score = Score(judge_id=judge.id, athlete_id=athlete.id)
+            score = Score(judge_id=judge.id, team_id=team.id)
             db.session.add(score)
         score.score1 = values[0]
         score.score2 = values[1]
-        score.score3 = 0
         score.submitted = True
         db.session.commit()
         flash("점수가 제출되었습니다. 마감 전까지 수정할 수 있습니다.", "success")
         return redirect(url_for("judge_page"))
 
-    return render_template("judge.html", judge=judge, athlete=athlete, score=score)
+    return render_template("judge.html", judge=judge, team=team, score=score)
 
 
 @app.route("/admin", methods=["GET", "POST"])
@@ -251,19 +252,19 @@ def admin_dashboard():
     if request.method == "POST":
         action = request.form.get("action")
 
-        if action == "add_athlete":
+        if action == "add_team":
             number = request.form.get("number", "").strip()
             name = request.form.get("name", "").strip()
             if number and name:
-                if Athlete.query.filter_by(number=number).first():
+                if Team.query.filter_by(number=number).first():
                     flash("이미 사용 중인 팀 번호입니다.", "error")
                 else:
-                    max_order = db.session.query(func.max(Athlete.sort_order)).scalar() or 0
-                    athlete = Athlete(number=number, name=name, sort_order=max_order + 1)
-                    db.session.add(athlete)
+                    max_order = db.session.query(func.max(Team.sort_order)).scalar() or 0
+                    team = Team(number=number, name=name, sort_order=max_order + 1)
+                    db.session.add(team)
                     db.session.commit()
-                    if not settings.current_athlete_id:
-                        settings.current_athlete_id = athlete.id
+                    if not settings.current_team_id:
+                        settings.current_team_id = team.id
                         db.session.commit()
                     flash("팀이 추가되었습니다.", "success")
 
@@ -280,22 +281,22 @@ def admin_dashboard():
             db.session.commit()
             flash("점수 제출 상태가 변경되었습니다.", "success")
 
-        elif action in ("next_athlete", "previous_athlete"):
-            athletes = Athlete.query.order_by(Athlete.sort_order, Athlete.id).all()
-            if not athletes:
+        elif action in ("next_team", "previous_team"):
+            teams = Team.query.order_by(Team.sort_order, Team.id).all()
+            if not teams:
                 flash("먼저 팀을 등록해 주세요.", "error")
             else:
-                current_index = next((i for i, a in enumerate(athletes)
-                                      if a.id == settings.current_athlete_id), -1)
-                target_index = current_index + (1 if action == "next_athlete" else -1)
-                if action == "next_athlete" and current_index >= 0:
-                    current = athletes[current_index]
-                    average, submitted, total = athlete_average(current.id)
+                current_index = next((i for i, a in enumerate(teams)
+                                      if a.id == settings.current_team_id), -1)
+                target_index = current_index + (1 if action == "next_team" else -1)
+                if action == "next_team" and current_index >= 0:
+                    current = teams[current_index]
+                    average, submitted, total = team_average(current.id)
                     if submitted != total:
                         flash(f"다음 팀으로 넘어갈 수 없습니다. 제출 완료: {submitted}/{total}명", "error")
                         return redirect(url_for("admin_dashboard"))
-                if 0 <= target_index < len(athletes):
-                    settings.current_athlete_id = athletes[target_index].id
+                if 0 <= target_index < len(teams):
+                    settings.current_team_id = teams[target_index].id
                     db.session.commit()
                     flash("현재 팀이 변경되었습니다.", "success")
                 else:
@@ -328,26 +329,30 @@ def admin_dashboard():
             except ValueError:
                 flash("심사위원 수는 1명에서 30명 사이로 입력해 주세요.", "error")
 
-        elif action == "delete_athlete":
-            athlete_id = request.form.get("athlete_id", type=int)
-            athlete = db.session.get(Athlete, athlete_id)
-            if athlete:
-                if settings.current_athlete_id == athlete.id:
-                    settings.current_athlete_id = None
-                db.session.delete(athlete)
+        elif action == "delete_team":
+            team_id = request.form.get("team_id", type=int)
+            team = db.session.get(Team, team_id)
+
+            if team:
+                if settings.current_team_id == team.id:
+                    settings.current_team_id = None
+
+                db.session.delete(team)
                 db.session.commit()
                 flash("팀이 삭제되었습니다.", "success")
+            else:
+                flash("삭제할 팀을 찾을 수 없습니다.", "error")
 
         return redirect(url_for("admin_dashboard"))
 
-    athletes = Athlete.query.order_by(Athlete.sort_order, Athlete.id).all()
+    teams = Team.query.order_by(Team.sort_order, Team.id).all()
     judges = active_judges()
-    current = db.session.get(Athlete, settings.current_athlete_id) if settings.current_athlete_id else None
+    current = db.session.get(Team, settings.current_team_id) if settings.current_team_id else None
     progress = None
     if current:
-        _, submitted, total = athlete_average(current.id)
+        _, submitted, total = team_average(current.id)
         progress = (submitted, total)
-    return render_template("admin.html", settings=settings, athletes=athletes,
+    return render_template("admin.html", settings=settings, teams=teams,
                            judges=judges, current=current, progress=progress)
 
 
@@ -355,7 +360,7 @@ def admin_dashboard():
 def scoreboard():
     settings = get_settings()
     view = request.args.get("view", "judge")
-    athlete = db.session.get(Athlete, settings.current_athlete_id) if settings.current_athlete_id else None
+    team = db.session.get(Team, settings.current_team_id) if settings.current_team_id else None
     judges = active_judges()
     rows = []
     average = None
@@ -364,23 +369,23 @@ def scoreboard():
     submitted = 0
     total_judges = len(judges)
 
-    if athlete:
-        scores = {s.judge_id: s for s in Score.query.filter_by(athlete_id=athlete.id, submitted=True).all()}
+    if team:
+        scores = {s.judge_id: s for s in Score.query.filter_by(team_id=team.id, submitted=True).all()}
         for judge in judges:
             score = scores.get(judge.id)
             rows.append({"judge": judge, "score": score})
         avg1, avg2, average, submitted, total_judges = (
-            athlete_score_summary(athlete.id)
+            team_score_summary(team.id)
         )
 
     ranking = []
-    for a in Athlete.query.order_by(Athlete.sort_order, Athlete.id).all():
-        avg, count, total = athlete_average(a.id)
+    for a in Team.query.order_by(Team.sort_order, Team.id).all():
+        avg, count, total = team_average(a.id)
         if avg is not None:
-            ranking.append({"athlete": a, "average": avg})
-    ranking.sort(key=lambda item: (-item["average"], item["athlete"].sort_order, item["athlete"].id))
+            ranking.append({"team": a, "average": avg})
+    ranking.sort(key=lambda item: (-item["average"], item["team"].sort_order, item["team"].id))
 
-    return render_template("scoreboard.html", view=view, athlete=athlete, rows=rows,
+    return render_template("scoreboard.html", view=view, team=team, rows=rows,
                            average=average, avg1=avg1, avg2=avg2, submitted=submitted, total_judges=total_judges,
                            ranking=ranking)
 
