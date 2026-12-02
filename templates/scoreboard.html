@@ -16,16 +16,16 @@
     {% if ranking %}
       <div class="ranking-table-wrap"><table class="ranking-table"><thead><tr><th>RANK</th><th>팀 번호</th><th>팀</th><th>점수</th></tr></thead><tbody>
       {% for item in ranking %}
-        <tr><td class="rank-number">{{ "%02d"|format(loop.index) }}</td><td>{{ item.athlete.number }}</td><td class="athlete-name">{{ item.athlete.name }}</td><td class="rank-score">{{ "%.2f"|format(item.average) }}</td></tr>
+        <tr><td class="rank-number">{{ "%02d"|format(loop.index) }}</td><td>{{ item.team.number }}</td><td class="team-name">{{ item.team.name }}</td><td class="rank-score">{{ "%.2f"|format(item.average) }}</td></tr>
       {% endfor %}
       </tbody></table></div>
     {% else %}<div class="board-empty">아직 전체 심사가 완료된 팀이 없습니다.</div>{% endif %}
   </main>
 {% else %}
   <main class="judge-board">
-    {% if athlete %}
+    {% if team %}
       <section class="judge-list">
-        <div class="board-section-heading"><span class="eyebrow">JUDGE SCORES</span><h2>{{ athlete.number }} · {{ athlete.name }}</h2></div>
+        <div class="board-section-heading"><span class="eyebrow">JUDGE SCORES</span><h2>{{ team.number }} · {{ team.name }}</h2></div>
         {% for row in rows %}
           <div class="judge-score-row">
             <div class="judge-label">{{ row.judge.name }}</div>
