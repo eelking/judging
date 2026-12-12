@@ -416,10 +416,10 @@ with app.app_context():
         initial_password = os.environ.get("ADMIN_PASSWORD") or secrets.token_urlsafe(10)
         db.session.add(Admin(password_hash=generate_password_hash(initial_password)))
         db.session.commit()
-        print("\\n=== JUDGING SYSTEM INITIAL ADMIN PASSWORD ===")
+        print("\n=== 관리자 비밀번호 ===")
         print(initial_password)
         print("Save this password. It is not shown again. Set ADMIN_PASSWORD to choose your own.")
-        print("=============================================\\n")
+        print("=============================================\n")
     if Settings.query.first() is None:
         db.session.add(Settings(id=1, submissions_open=True))
         db.session.commit()
@@ -430,10 +430,10 @@ with app.app_context():
             db.session.add(Judge(name=f"심사위원 {i}", pin_hash=generate_password_hash(pin)))
             initial_pins.append(f"심사위원 {i}: {pin}")
         db.session.commit()
-        print("\\n=== INITIAL JUDGE PINS ===")
-        print("\\n".join(initial_pins))
+        print("\n=== 심사위원 비밀번호 ===")
+        print("\n".join(initial_pins))
         print("Save these PINs. New PINs can be created in the admin page.")
-        print("==========================\\n")
+        print("==========================\n")
 
 
 if __name__ == "__main__":
