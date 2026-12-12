@@ -425,7 +425,7 @@ with app.app_context():
         db.session.commit()
     if Judge.query.count() == 0:
         initial_pins = []
-        for i in range(1, 7):
+        for i in range(1, 8):
             pin = random_pin()
             db.session.add(Judge(name=f"심사위원 {i}", pin_hash=generate_password_hash(pin)))
             initial_pins.append(f"심사위원 {i}: {pin}")
