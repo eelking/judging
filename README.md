@@ -5,9 +5,9 @@ Python Flask + HTML + CSS 기반의 심사·평가 시스템입니다. JavaScrip
 ## 주요 기능
 - 관리자 로그인 / 심사위원 개인 PIN 로그인
 - 심사위원 수 설정 (기본 7명, 1~30명)
-- 선수 등록 및 삭제 (점수가 입력된 선수는 삭제 불가)
-- 심사위원별 점수 3개 입력 및 제출
-- 각 심사위원의 3개 점수 합산
+- 선수 등록 및 삭제
+- 심사위원별 점수 2개 입력 및 제출
+- 최댓값, 최솟값 제외 평균 계산
 - 모든 활성 심사위원의 제출이 완료되면 합산점수 평균 계산
 - 관리자가 직접 다음 선수로 전환
 - 전체 제출 전에는 다음 선수 이동 차단
@@ -19,19 +19,28 @@ Python Flask + HTML + CSS 기반의 심사·평가 시스템입니다. JavaScrip
 
 1. Python 3.10 이상을 설치합니다.
 
-python 설치 방법
 https://www.python.org 접속
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ac1519c5-cbfa-4de6-88e3-8b7c29ad35e1" />
+<img width="1205" height="531" alt="image" src="https://github.com/user-attachments/assets/d3d6b2bf-5e5b-4274-9f90-65143cd5e177" />
+<img width="656" height="413" alt="image" src="https://github.com/user-attachments/assets/da26c592-1059-40d6-aec5-e528daff3183" />
 
 
-2. 압축을 푼 폴더에서 터미널(CMD 또는 PowerShell)을 엽니다.
+2. 압축을 푼 폴더에서 터미널(CMD 또는 PowerShell)을 엽니다. (win버튼 + R -> cmd 입력)
+<img width="413" height="223" alt="image" src="https://github.com/user-attachments/assets/177b7d6f-969a-4d4e-93f7-7cb39ffd38e2" />
+
+
 3. 가상환경을 만들고 활성화합니다.
+
 
 ```powershell
 cd 압축을 푼 폴더 경로(절대경로)
 py -m venv .venv
 .venv\Scripts\activate
 ```
+## 절대경로 보는법
+<img width="247" height="235" alt="image" src="https://github.com/user-attachments/assets/04aab3b5-17e9-4e5c-972e-13128261b354" />
+
+
+
 
 4. 필요한 패키지를 설치합니다.
 
