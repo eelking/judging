@@ -4,7 +4,7 @@ Python Flask + HTML + CSS 기반의 심사·평가 시스템입니다. JavaScrip
 
 ## 주요 기능
 - 관리자 로그인 / 심사위원 개인 PIN 로그인
-- 심사위원 수 설정 (기본 5명, 1~30명)
+- 심사위원 수 설정 (기본 7명, 1~30명)
 - 선수 등록 및 삭제 (점수가 입력된 선수는 삭제 불가)
 - 심사위원별 점수 3개 입력 및 제출
 - 각 심사위원의 3개 점수 합산
@@ -18,10 +18,17 @@ Python Flask + HTML + CSS 기반의 심사·평가 시스템입니다. JavaScrip
 ## 실행 방법 (Windows)
 
 1. Python 3.10 이상을 설치합니다.
+
+python 설치 방법
+https://www.python.org 접속
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ac1519c5-cbfa-4de6-88e3-8b7c29ad35e1" />
+
+
 2. 압축을 푼 폴더에서 터미널(CMD 또는 PowerShell)을 엽니다.
 3. 가상환경을 만들고 활성화합니다.
 
 ```powershell
+cd 압축을 푼 폴더 경로(절대경로)
 py -m venv .venv
 .venv\Scripts\activate
 ```
@@ -38,9 +45,10 @@ pip install -r requirements.txt
 python app.py
 ```
 
-첫 실행 시 터미널에 **관리자 비밀번호와 최초 심사위원 5명의 PIN**이 표시됩니다. 반드시 따로 저장하세요. 비밀번호/PIN은 화면에 다시 표시되지 않습니다.
+첫 실행 시 터미널에 **관리자 비밀번호와 최초 심사위원 7명의 PIN**이 표시됩니다. 반드시 따로 저장하세요. 비밀번호/PIN은 화면에 다시 표시되지 않습니다.
 
 6. 브라우저에서 `http://127.0.0.1:5000`을 엽니다.
+
 
 ## 같은 Wi-Fi의 다른 기기에서 접속
 
